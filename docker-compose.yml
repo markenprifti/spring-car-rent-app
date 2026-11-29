@@ -1,0 +1,62 @@
+# the list of containers we want to run
+services:
+  # service 1: mysql database
+  mysql:
+    # official mysql 8 image
+    image: mysql:8
+    # the name of the container
+    container_name: carrent-mysql
+    # environment variables read by the mysql image on its first start
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    # host_port:container_port
+    ports:
+      - "3306:3306"
+    # save the database files in a named volume(mysql-data)
+    # without this, all data is lost when the container is removed
+    volumes:
+      - mysql-data:/var/lib/mysql
+    
+    # healthcheck = a command docker runs regularly to know if mysql
+    # is really ready(not just started). mysql needs a few seconds
+    # to initialize, and the app would crash if it connected too early
+    healthcheck:
+      # mysqladmin ping answers ok only when the server accepts connections
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s      # run the test every 5 seconds
+      timeout: 5s       # a single test fails if it takes longer than 5s
+      retries: 20       # after 20 failures in a row -> status "unhealthy"
+  # service 2: spring boot application
+  app:
+    # build the image ourselves using the Dockerfile in this folder
+    build: .
+    container_name: carrent-app
+    # start the app only after the mysql healthcheck says "healthy"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # environment variables passed to the app. spring boot automatically
+    # maps them to properties and they override application.properties
+    # SPRING_DATASOURCE_URL -> spring.datasource.url
+    # APP_IMAGE_UPLOAD_PATH -> app.image.upload.path
+    # workbenchpassword     -> used by ${WorkBenchPassword}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
+      WorkBenchPassword: ${MYSQL_ROOT_PASSWORD}
+      APP_IMAGE_UPLOAD_PATH: /app/uploads
+    # open the app to my computer: http:localhost:8080
+    ports:
+      - "8080:8080"
+    # keep upload images in a named volume, so the survive
+    # when the container is rebuilt or removed
+    volumes:
+      - uploads:/app/uploads
+
+# declare the named volumes used above. docker creates and manages them
+# list them with: docker volume ls
+volumes:
+  mysql-data:
+  uploads:
+
+
