@@ -23,7 +23,7 @@
             <ul class="navbar-nav">
 
                 <li>
-                    <a class="nav-link" href="/profile" th:text="${username}"/>
+                    <a class= "nav-link" th:text="${username}"/>
                 </li>
                 <li th:each="menu : ${menu_list}">
                     <a class="nav-link" th:href="${menu.link}" th:text="${menu.label}"/>

@@ -19,7 +19,7 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 @EnableWebSecurity
 public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
 
-    private static final String[] PUBLIC_ENDPOINTS = {"/", "/home", "/contact", "/cars", "/about-us", "/upload-image/**","/cars/**"};
+    private static final String[] PUBLIC_ENDPOINTS = {"/", "/contact", "/cars", "/cars/**", "/upload-image/**"};
 
     private static final String[] ADMIN_ENDPOINTS = {"/admin", "/admin/**"};
 
@@ -38,7 +38,7 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
                 .csrf().disable().cors()
                 .and()
                 .formLogin()
-                .loginPage("/login").defaultSuccessUrl("/")
+                .loginPage("/login").defaultSuccessUrl("/", true)
                 .permitAll()
                 .and()
                 .logout().logoutRequestMatcher(new AntPathRequestMatcher("/logout"))

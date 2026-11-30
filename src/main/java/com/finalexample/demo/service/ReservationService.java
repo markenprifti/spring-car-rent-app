@@ -6,6 +6,7 @@ import com.finalexample.demo.model.response.CarListingResponse;
 import com.finalexample.demo.model.response.MyReservationsResponse;
 import com.finalexample.demo.model.response.ReservationResponse;
 import com.finalexample.demo.repository.ReservationRepository;
+import com.finalexample.demo.exception.InvalidReservationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +19,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import java.time.format.DateTimeParseException;
 
 @Service
 @RequiredArgsConstructor
@@ -53,6 +56,7 @@ public class ReservationService {
         LocalDate startDate = getDateFromString(addReservationRequest.getStartDate());
         LocalDate endDate = getDateFromString(addReservationRequest.getEndDate());
 
+        validateDates(startDate, endDate);
         boolean isOverlapping = isOverlapReservation(startDate, endDate, addReservationRequest.getListingId());
 
         if (isOverlapping) {
@@ -104,7 +108,24 @@ public class ReservationService {
     // Gets date as String as a parameter
     // Returns date as LocaleDate
     private LocalDate getDateFromString(String date) {
-        return LocalDate.parse(date);
+        if (date == null || date.isBlank()) {
+            throw new InvalidReservationException("Please select both a start date and an end date.");
+        }
+
+        try {
+            return LocalDate.parse(date);
+        } catch (DateTimeParseException e) {
+            throw new InvalidReservationException("The selected date is not valid.");
+        }
+    }
+
+    private void validateDates(LocalDate startDate, LocalDate endDate){
+        if (startDate.isBefore(LocalDate.now())) {
+            throw new InvalidReservationException("The start date cannot be in the past.");
+        }
+        if (endDate.isBefore(startDate)) {
+            throw new InvalidReservationException("The end date cannot be before the start date.");
+        }
     }
 
     private ReservationResponse buildReservationResponse(Reservation reservation) {

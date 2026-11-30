@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import com.finalexample.demo.exception.InvalidReservationException;
 
 @Controller
 @RequestMapping("/user")
@@ -28,7 +29,13 @@ public class MyUserController extends BaseController{
         addReservationRequest.setUsername(username);
 
         // Add reservation
-        boolean added = reservationService.addReservation(addReservationRequest);
+        boolean added;
+
+        try{
+            added = reservationService.addReservation(addReservationRequest);
+        } catch (InvalidReservationException e) {
+            return error(e.getMessage(), model);
+        }
 
         if (added) {
 
