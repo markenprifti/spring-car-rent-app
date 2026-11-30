@@ -74,42 +74,42 @@
 
                   <form th:action="@{/admin/register-car}" th:object="${registerCarRequest}" method="post" enctype="multipart/form-data">
                     <p>Title</p>
-                    <input type="text" class="form-control" placeholder="title" name="title" th:field="*{title}">
+                    <input type="text" class="form-control" placeholder="title" th:field="*{title}">
                     <p th:if="${#fields.hasErrors('title')}" th:errorclass="error"
                        th:errors="*{title}" />
 
                     <p>Brand</p>
-                    <input type="text" class="form-control" placeholder="brand" name="brand">
+                    <input type="text" class="form-control" placeholder="brand" th:field="*{brand}">
                     <p th:if="${#fields.hasErrors('brand')}" th:errorclass="error"
                        th:errors="*{brand}" />
 
                     <p>Model</p>
-                    <input type="text" class="form-control" placeholder="model" name="model">
+                    <input type="text" class="form-control" placeholder="model" th:field="*{model}">
                     <p th:if="${#fields.hasErrors('model')}" th:errorclass="error"
                        th:errors="*{model}" />
 
                     <p>Year</p>
-                    <input type="number" class="form-control" placeholder="year" name="year" value="2000">
+                    <input type="number" class="form-control" placeholder="year" th:field="*{year}">
                     <p th:if="${#fields.hasErrors('year')}" th:errorclass="error"
                        th:errors="*{year}" />
 
                     <p>Fuel Type</p>
-                    <input type="text" class="form-control" placeholder="fuelType" name="fuelType">
+                    <input type="text" class="form-control" placeholder="fuelType" th:field="*{fuelType}">
                     <p th:if="${#fields.hasErrors('fuelType')}" th:errorclass="error"
                        th:errors="*{fuelType}" />
 
                     <p>Power</p>
-                    <input type="number" class="form-control" placeholder="power" name="power" value="1">
+                    <input type="number" class="form-control" placeholder="power" th:field="*{power}">
                     <p th:if="${#fields.hasErrors('power')}" th:errorclass="error"
                        th:errors="*{power}" />
 
                     <p>Price</p>
-                    <input type="number" class="form-control" placeholder="price" name="price" value="1">
+                    <input type="number" class="form-control" placeholder="price" th:field="*{price}">
                     <p th:if="${#fields.hasErrors('price')}" th:errorclass="error"
                        th:errors="*{price}" />
 
                     <p>Description</p>
-                    <input type="text" class="form-control" placeholder="description" name="description">
+                    <input type="text" class="form-control" placeholder="description" th:field="*{description}">
                     <p th:if="${#fields.hasErrors('description')}" th:errorclass="error"
                        th:errors="*{description}" />
 

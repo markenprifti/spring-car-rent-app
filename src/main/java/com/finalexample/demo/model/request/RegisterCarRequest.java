@@ -8,12 +8,15 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 @Data
 @ToString
 public class RegisterCarRequest {
 
     @NotBlank(message = "Title cannot be empty.")
+    @Size(max = 255, message = "Title cannot be longer than 255 characters.")
     private String title;
 
     @NotBlank(message = "Brand cannot be empty.")
@@ -31,10 +34,12 @@ public class RegisterCarRequest {
     @Min(value = 1, message = "Please input the power of your car.")
     private double power;
 
+    @NotNull(message = "Price cannot be empty.")
     @Min(value = 1, message = "Price cannot be zero.")
     private BigDecimal price;
 
     @NotBlank(message = "Description cannot be empty.")
+    @Size(max = 255, message = "Description cannot be longer than 255 characters.")
     private String description;
 
     private MultipartFile image;

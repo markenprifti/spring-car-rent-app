@@ -9,7 +9,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
+import javax.validation.Valid;
 import java.io.IOException;
 
 @Controller
@@ -34,7 +37,11 @@ public class AdminController extends BaseController{
     }
 
     @PostMapping("/register-car")
-    public String registerCar(RegisterCarRequest registerCarRequest, Model model) throws IOException {
+    public String registerCar(@Valid @ModelAttribute("registerCarRequest") RegisterCarRequest registerCarRequest,BindingResult bindingResult, Model model) throws IOException {
+        if (bindingResult.hasErrors()) {
+            return ok("register-car", model);
+        }
+
         registerCarService.registerCar(registerCarRequest);
         return ok("success", model);
     }
