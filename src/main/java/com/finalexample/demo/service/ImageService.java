@@ -4,12 +4,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.Iterator;
+import java.util.UUID;
 
 @Service
 public class ImageService {
@@ -20,20 +24,23 @@ public class ImageService {
     @Value("${app.image.upload.handler}")
     private String IMAGE_BASE_ENDPOINT;
 
-    public String saveImage(MultipartFile multipartFile, Long carListingId) throws IOException {
-        String fileName = "";
-        Path uploadPath = Paths.get(String.format("%s/%s", IMAGE_FOLDER_PATH, carListingId));
+    public boolean isValidImage(MultipartFile file) throws IOException {
+        return file != null && !file.isEmpty() && findExtension(file) != null;
+    }
 
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
+    public String saveImage(MultipartFile file, Long carListingId) throws IOException {
+        if (!isValidImage(file)) {
+            throw new IOException("The file is not a JPG or PNG image.");
         }
 
-        try (InputStream inputStream = multipartFile.getInputStream()) {
-            fileName = getFileName(multipartFile.getOriginalFilename());
-            Path filePath = uploadPath.resolve(fileName);
-            Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException ioe) {
-            throw new IOException("Could not save image file: " + multipartFile.getOriginalFilename(), ioe);
+        Path uploadPath = Paths.get(IMAGE_FOLDER_PATH, String.valueOf(carListingId));
+        Files.createDirectories(uploadPath);
+
+        // The name is generated, so the user's file name cannot change the path
+        String fileName = UUID.randomUUID() + findExtension(file);
+
+        try (InputStream inputStream = file.getInputStream()) {
+            Files.copy(inputStream, uploadPath.resolve(fileName));
         }
 
         return fileName;
@@ -43,7 +50,25 @@ public class ImageService {
         return String.format("/%s/%d/%s", IMAGE_BASE_ENDPOINT, id, imageName);
     }
 
-    private String getFileName(String originalFileName) {
-        return originalFileName.trim().replace(" ", "_").toLowerCase();
+    // Looks at the content of the file, not at its name
+    private String findExtension(MultipartFile file) throws IOException {
+        try (InputStream inputStream = file.getInputStream();
+                ImageInputStream imageInputStream = ImageIO.createImageInputStream(inputStream)) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(imageInputStream);
+
+            if (!readers.hasNext()) {
+                return null;
+            }
+
+            String format = readers.next().getFormatName();
+
+            if ("JPEG".equalsIgnoreCase(format)) {
+                return ".jpg";
+            }
+            if ("png".equalsIgnoreCase(format)) {
+                return ".png";
+            }
+            return null;
+        }
     }
 }

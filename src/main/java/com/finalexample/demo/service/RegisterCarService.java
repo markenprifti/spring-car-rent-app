@@ -6,7 +6,7 @@ import com.finalexample.demo.model.request.RegisterCarRequest;
 import com.finalexample.demo.repository.CarListingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 
 @Service
@@ -16,8 +16,9 @@ public class RegisterCarService {
     private final CarListingRepository carListingRepository;
 
     private final ImageService imageService;
+
+    @Transactional(rollbackFor = IOException.class)
     public void registerCar(RegisterCarRequest registerCarRequest) throws IOException {
-        // TODO
         CarListing carListing = new CarListing();
 
         carListing.setTitle(registerCarRequest.getTitle());
@@ -35,12 +36,12 @@ public class RegisterCarService {
         carListing.setCar(car);
 
         // Save Car Listing without IMAGE
-        CarListing savedCarListing =  carListingRepository.save(carListing);
+        CarListing savedCarListing = carListingRepository.save(carListing);
         // Get Carr Listing's ID
         Long id = savedCarListing.getId();
 
         // Save IMAGE into a folder containing LISTING's ID
-        String imagePath = imageService.saveImage(registerCarRequest.getImage(),id);
+        String imagePath = imageService.saveImage(registerCarRequest.getImage(), id);
 
         // Set image name to car listing
         savedCarListing.setImageName(imagePath);

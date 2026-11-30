@@ -3,6 +3,7 @@ package com.finalexample.demo.controller;
 import com.finalexample.demo.model.request.RegisterCarRequest;
 import com.finalexample.demo.service.CarListingService;
 import com.finalexample.demo.service.RegisterCarService;
+import com.finalexample.demo.service.ImageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,11 +19,12 @@ import java.io.IOException;
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-public class AdminController extends BaseController{
+public class AdminController extends BaseController {
 
     private final RegisterCarService registerCarService;
 
     private final CarListingService carListingService;
+    private final ImageService imageService;
 
     @GetMapping("")
     public String getAdminPanelView(Model model) {
@@ -37,7 +39,11 @@ public class AdminController extends BaseController{
     }
 
     @PostMapping("/register-car")
-    public String registerCar(@Valid @ModelAttribute("registerCarRequest") RegisterCarRequest registerCarRequest,BindingResult bindingResult, Model model) throws IOException {
+    public String registerCar(@Valid @ModelAttribute("registerCarRequest") RegisterCarRequest registerCarRequest,
+            BindingResult bindingResult, Model model) throws IOException {
+        if (!imageService.isValidImage(registerCarRequest.getImage())) {
+            bindingResult.rejectValue("image", "image.invalid", "Please choose a JPG or PNG image.");
+        }
         if (bindingResult.hasErrors()) {
             return ok("register-car", model);
         }
