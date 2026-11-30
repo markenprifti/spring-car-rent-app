@@ -17,7 +17,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import java.time.format.DateTimeParseException;
@@ -91,14 +90,9 @@ public class ReservationService {
 
     }
 
-    private boolean isOverlapReservation(LocalDate startDateB, LocalDate endDateB, Long listingId) {
-        Optional<Reservation> reservationOptional = reservationRepository.findOverlappingReservation(listingId, startDateB, endDateB);
-
-        // if reservation is present we have date overlapping
-        if (reservationOptional.isPresent()) {
-            return true;
-        }
-        return false;
+    private boolean isOverlapReservation(LocalDate startDate, LocalDate endDate, Long listingId) {
+        // The end date comes first because it is compared with the existing start date
+        return reservationRepository.existsByListingIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(listingId, endDate, startDate);
     }
 
     private long findDateDifference(LocalDate d2, LocalDate d1) {
